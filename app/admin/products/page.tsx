@@ -24,6 +24,23 @@ export default function AdminProductsPage() {
     fetchProducts();
   }, [search]);
 
+  const handleDelete = async (slug: string, name: string) => {
+    if (!confirm(`আপনি কি নিশ্চিতভাবে "${name}" পণ্যটি মুছে ফেলতে চান?`)) return;
+    try {
+      const res = await fetch(`/api/products/${encodeURIComponent(slug)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'পণ্য মুছতে সমস্যা হয়েছে');
+      } else {
+        fetchProducts();
+      }
+    } catch {
+      alert('সার্ভারে সমস্যা হয়েছে');
+    }
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -127,6 +144,13 @@ export default function AdminProductsPage() {
 
                       <td className="p-3 text-right space-x-1 whitespace-nowrap">
                         <Link
+                          href={`/admin/products/edit/${p.slug}`}
+                          className="p-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg inline-block"
+                          title="এডিট করুন"
+                        >
+                          <Edit size={14} />
+                        </Link>
+                        <Link
                           href={`/product/${p.slug}`}
                           target="_blank"
                           className="p-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-lg inline-block"
@@ -134,6 +158,14 @@ export default function AdminProductsPage() {
                         >
                           <Eye size={14} />
                         </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(p.slug, p.name)}
+                          className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg inline-block"
+                          title="মুছুন"
+                        >
+                          <Trash2 size={14} />
+                        </button>
                       </td>
                     </tr>
                   ))}
