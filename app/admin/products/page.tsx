@@ -13,7 +13,7 @@ export default function AdminProductsPage() {
 
   const fetchProducts = () => {
     setLoading(true);
-    fetch(`/api/products?search=${encodeURIComponent(search)}&limit=50`)
+    fetch(`/api/products?search=${encodeURIComponent(search)}&limit=100&includeUnpublished=true`)
       .then((res) => res.json())
       .then((data) => setProducts(data.products || []))
       .catch((err) => console.error(err))

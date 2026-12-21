@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Trash2, ArrowLeft, Check, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, ArrowLeft, Check, AlertCircle, Upload, Loader2 } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
 
 export default function AdminNewProductPage() {
@@ -32,7 +32,37 @@ export default function AdminNewProductPage() {
   ]);
 
   const [loading, setLoading] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingExtra, setUploadingExtra] = useState(false);
   const [error, setError] = useState('');
+
+  const handleImageUpload = async (
+    file: File,
+    target: 'cover' | 'extra'
+  ) => {
+    const setUploading = target === 'cover' ? setUploadingCover : setUploadingExtra;
+    const setUrl = target === 'cover' ? setCoverImage : setImage2;
+    setUploading(true);
+    setError('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'ছবি আপলোড করতে সমস্যা হয়েছে');
+      } else if (data.url) {
+        setUrl(data.url);
+      }
+    } catch {
+      setError('ছবি আপলোড করতে সমস্যা হয়েছে');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/categories')
@@ -276,29 +306,77 @@ export default function AdminNewProductPage() {
               </div>
             </div>
 
-            {/* Photo links */}
+            {/* Photo links & Device Upload */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-bold text-zinc-800 mb-1">মূল কভার ছবি (Cover Photo URL) *</label>
-                <input
-                  type="url"
-                  required
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full p-2.5 bg-zinc-50 border border-zinc-300 rounded-lg outline-none font-mono"
-                />
+              <div className="space-y-2">
+                <label className="block font-bold text-zinc-800">মূল কভার ছবি (Cover Photo) *</label>
+                <div className="flex items-center gap-2">
+                  {coverImage && (
+                    <img
+                      src={coverImage}
+                      alt="Cover preview"
+                      className="w-11 h-13 object-cover rounded-lg border shrink-0"
+                    />
+                  )}
+                  <input
+                    type="text"
+                    required
+                    value={coverImage}
+                    onChange={(e) => setCoverImage(e.target.value)}
+                    placeholder="ছবির লিংক দিন অথবা নিচ থেকে আপলোড করুন"
+                    className="w-full p-2.5 bg-zinc-50 border border-zinc-300 rounded-lg outline-none font-mono"
+                  />
+                </div>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 hover:bg-black text-[#D4AF37] font-bold rounded-lg cursor-pointer transition">
+                  {uploadingCover ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                  <span>{uploadingCover ? 'আপলোড হচ্ছে...' : 'ডিভাইস থেকে ছবি আপলোড'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingCover}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleImageUpload(file, 'cover');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
 
-              <div>
-                <label className="block font-bold text-zinc-800 mb-1">অতিরিক্ত ছবি (Photo 2 URL)</label>
-                <input
-                  type="url"
-                  value={image2}
-                  onChange={(e) => setImage2(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full p-2.5 bg-zinc-50 border border-zinc-300 rounded-lg outline-none font-mono"
-                />
+              <div className="space-y-2">
+                <label className="block font-bold text-zinc-800">অতিরিক্ত ছবি (Photo 2 - ঐচ্ছিক)</label>
+                <div className="flex items-center gap-2">
+                  {image2 && (
+                    <img
+                      src={image2}
+                      alt="Extra preview"
+                      className="w-11 h-13 object-cover rounded-lg border shrink-0"
+                    />
+                  )}
+                  <input
+                    type="text"
+                    value={image2}
+                    onChange={(e) => setImage2(e.target.value)}
+                    placeholder="অতিরিক্ত ছবির লিংক বা নিচ থেকে আপলোড"
+                    className="w-full p-2.5 bg-zinc-50 border border-zinc-300 rounded-lg outline-none font-mono"
+                  />
+                </div>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold rounded-lg cursor-pointer border border-zinc-300 transition">
+                  {uploadingExtra ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                  <span>{uploadingExtra ? 'আপলোড হচ্ছে...' : 'ডিভাইস থেকে ছবি আপলোড'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingExtra}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleImageUpload(file, 'extra');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
             </div>
           </div>

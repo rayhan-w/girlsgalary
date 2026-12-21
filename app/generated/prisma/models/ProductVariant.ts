@@ -605,6 +605,7 @@ export type ProductVariantCreateOrConnectWithoutProductInput = {
 
 export type ProductVariantCreateManyProductInputEnvelope = {
   data: Prisma.ProductVariantCreateManyProductInput | Prisma.ProductVariantCreateManyProductInput[]
+  skipDuplicates?: boolean
 }
 
 export type ProductVariantUpsertWithWhereUniqueWithoutProductInput = {
@@ -1635,6 +1636,7 @@ export type ProductVariantCreateManyArgs<ExtArgs extends runtime.Types.Extension
    * The data used to create many ProductVariants.
    */
   data: Prisma.ProductVariantCreateManyInput | Prisma.ProductVariantCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1653,6 +1655,7 @@ export type ProductVariantCreateManyAndReturnArgs<ExtArgs extends runtime.Types.
    * The data used to create many ProductVariants.
    */
   data: Prisma.ProductVariantCreateManyInput | Prisma.ProductVariantCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

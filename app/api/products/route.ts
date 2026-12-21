@@ -19,9 +19,9 @@ export async function GET(req: Request) {
     const page = Math.max(1, Number(searchParams.get('page')) || 1);
     const limit = Math.max(1, Number(searchParams.get('limit')) || 12);
 
-    const where: any = {
-      isPublished: true
-    };
+    const includeUnpublished = searchParams.get('includeUnpublished') === 'true';
+
+    const where: any = includeUnpublished ? {} : { isPublished: true };
 
     if (category) {
       where.category = { slug: category };

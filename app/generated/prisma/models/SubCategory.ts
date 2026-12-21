@@ -558,6 +558,7 @@ export type SubCategoryCreateOrConnectWithoutCategoryInput = {
 
 export type SubCategoryCreateManyCategoryInputEnvelope = {
   data: Prisma.SubCategoryCreateManyCategoryInput | Prisma.SubCategoryCreateManyCategoryInput[]
+  skipDuplicates?: boolean
 }
 
 export type SubCategoryUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -1396,6 +1397,7 @@ export type SubCategoryCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * The data used to create many SubCategories.
    */
   data: Prisma.SubCategoryCreateManyInput | Prisma.SubCategoryCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1414,6 +1416,7 @@ export type SubCategoryCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many SubCategories.
    */
   data: Prisma.SubCategoryCreateManyInput | Prisma.SubCategoryCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
