@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Plus, Trash2, ArrowLeft, AlertCircle, Save, Upload, Loader2 } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
+import { uploadProductImage } from '@/lib/image-upload';
 
 export default function AdminEditProductPage() {
   const router = useRouter();
@@ -49,20 +50,10 @@ export default function AdminEditProductPage() {
     setUploading(true);
     setError('');
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'ছবি আপলোড করতে সমস্যা হয়েছে');
-      } else if (data.url) {
-        setUrl(data.url);
-      }
-    } catch {
-      setError('ছবি আপলোড করতে সমস্যা হয়েছে');
+      const url = await uploadProductImage(file);
+      setUrl(url);
+    } catch (err: any) {
+      setError(err?.message || 'ছবি আপলোড করতে সমস্যা হয়েছে');
     } finally {
       setUploading(false);
     }
@@ -70,8 +61,8 @@ export default function AdminEditProductPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/categories').then((r) => r.json()),
-      fetch(`/api/products/${encodeURIComponent(slug)}`).then((r) => r.json()),
+      fetch('/api/categories', { cache: 'no-store' }).then((r) => r.json()),
+      fetch(`/api/products/${encodeURIComponent(slug)}`, { cache: 'no-store' }).then((r) => r.json()),
     ])
       .then(([catsData, prodData]) => {
         if (Array.isArray(catsData)) {

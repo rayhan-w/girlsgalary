@@ -13,7 +13,7 @@ export default function AdminProductsPage() {
 
   const fetchProducts = () => {
     setLoading(true);
-    fetch(`/api/products?search=${encodeURIComponent(search)}&limit=100&includeUnpublished=true`)
+    fetch(`/api/products?search=${encodeURIComponent(search)}&limit=100&includeUnpublished=true`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => setProducts(data.products || []))
       .catch((err) => console.error(err))
@@ -127,7 +127,7 @@ export default function AdminProductsPage() {
                       </td>
 
                       <td className="p-3">
-                        <span className={`font-bold px-2 py-0.5 rounded-full text-[10px] ${
+                        <span className={`font-bold px-2 py-0.5 rounded-full text-[10px] whitespace-nowrap inline-block ${
                           p.totalStock > 5
                             ? 'bg-emerald-100 text-emerald-800'
                             : p.totalStock > 0

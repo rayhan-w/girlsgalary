@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2, ArrowLeft, Check, AlertCircle, Upload, Loader2 } from 'lucide-react';
 import { AdminLayout } from '@/components/AdminLayout';
+import { uploadProductImage } from '@/lib/image-upload';
 
 export default function AdminNewProductPage() {
   const router = useRouter();
@@ -45,20 +46,10 @@ export default function AdminNewProductPage() {
     setUploading(true);
     setError('');
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'ছবি আপলোড করতে সমস্যা হয়েছে');
-      } else if (data.url) {
-        setUrl(data.url);
-      }
-    } catch {
-      setError('ছবি আপলোড করতে সমস্যা হয়েছে');
+      const url = await uploadProductImage(file);
+      setUrl(url);
+    } catch (err: any) {
+      setError(err?.message || 'ছবি আপলোড করতে সমস্যা হয়েছে');
     } finally {
       setUploading(false);
     }
