@@ -5,21 +5,18 @@ export interface District {
 }
 
 export const BANGLADESH_DISTRICTS: District[] = [
-  // Saidpur & Nilphamari (Local Delivery Zone - ৳70)
-  { name: 'Saidpur', bn: 'সৈয়দপুর', zone: 'inside_dhaka' },
-  { name: 'Nilphamari', bn: 'নীলফামারী', zone: 'inside_dhaka' },
+  // Inside Dhaka (৳80)
+  { name: 'Dhaka', bn: 'ঢাকা', zone: 'inside_dhaka' },
 
-  // Near Saidpur (Rangpur Division / Sub-area - ৳100)
-  { name: 'Rangpur', bn: 'রংপুর', zone: 'near_dhaka' },
-  { name: 'Dinajpur', bn: 'দিনাজপুর', zone: 'near_dhaka' },
-
-  // Metro & Nationwide (৳130)
-  { name: 'Dhaka', bn: 'ঢাকা', zone: 'outside_dhaka' },
+  // Outside Dhaka (৳130)
   { name: 'Gazipur', bn: 'গাজীপুর', zone: 'outside_dhaka' },
   { name: 'Narayanganj', bn: 'নারায়ণগঞ্জ', zone: 'outside_dhaka' },
   { name: 'Munshiganj', bn: 'মুন্সীগঞ্জ', zone: 'outside_dhaka' },
   { name: 'Manikganj', bn: 'মানিকগঞ্জ', zone: 'outside_dhaka' },
   { name: 'Narsingdi', bn: 'নরসিংদী', zone: 'outside_dhaka' },
+  { name: 'Saidpur', bn: 'সৈয়দপুর', zone: 'outside_dhaka' },
+  { name: 'Nilphamari', bn: 'নীলফামারী', zone: 'outside_dhaka' },
+  { name: 'Rangpur', bn: 'রংপুর', zone: 'outside_dhaka' },
 
   // Outside Dhaka
   { name: 'Bagerhat', bn: 'বাগেরহাট', zone: 'outside_dhaka' },

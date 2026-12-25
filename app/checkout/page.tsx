@@ -29,10 +29,10 @@ export default function CheckoutPage() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
-  const [district, setDistrict] = useState('Saidpur');
+  const [district, setDistrict] = useState('Dhaka');
   const [orderNote, setOrderNote] = useState('');
 
-  // Delivery zone in summary (Inside Dhaka 70, Near Dhaka 100, Outside Dhaka 130)
+  // Delivery zone in summary (Inside Dhaka 80, Outside Dhaka 130)
   const [deliveryZone, setDeliveryZone] = useState<'inside_dhaka' | 'near_dhaka' | 'outside_dhaka'>('inside_dhaka');
 
   // Payment method (COD by default)
@@ -80,7 +80,7 @@ export default function CheckoutPage() {
   };
 
   // Calculate delivery charge
-  const chargeInside = settings?.deliveryChargeInsideDhaka ?? 70;
+  const chargeInside = settings?.deliveryChargeInsideDhaka ?? 80;
   const chargeNear = settings?.deliveryChargeNearDhaka ?? 100;
   const chargeOutside = settings?.deliveryChargeOutsideDhaka ?? 130;
   const freeThreshold = settings?.freeDeliveryThreshold ?? 2000;
@@ -520,29 +520,9 @@ export default function CheckoutPage() {
                         onChange={() => setDeliveryZone('inside_dhaka')}
                         className="text-[#D4AF37] focus:ring-[#D4AF37]"
                       />
-                      <span>{t('সৈয়দপুর শহর', 'Inside Saidpur City')}</span>
+                      <span>{t('ঢাকার ভিতরে', 'Inside Dhaka')}</span>
                     </div>
                     <span>{isFreeDelivery ? t('ফ্রি', 'Free') : formatPrice(chargeInside)}</span>
-                  </label>
-
-                  <label
-                    className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer transition-colors ${
-                      deliveryZone === 'near_dhaka'
-                        ? 'border-[#D4AF37] bg-white text-zinc-900 font-bold shadow-xs'
-                        : 'border-zinc-200 text-zinc-600 hover:bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="deliveryZone"
-                        checked={deliveryZone === 'near_dhaka'}
-                        onChange={() => setDeliveryZone('near_dhaka')}
-                        className="text-[#D4AF37] focus:ring-[#D4AF37]"
-                      />
-                      <span>{t('সৈয়দপুর আশপাশ / রংপুর / দিনাজপুর', 'Near Saidpur (Rangpur/Dinajpur)')}</span>
-                    </div>
-                    <span>{isFreeDelivery ? t('ফ্রি', 'Free') : formatPrice(chargeNear)}</span>
                   </label>
 
                   <label
@@ -560,7 +540,7 @@ export default function CheckoutPage() {
                         onChange={() => setDeliveryZone('outside_dhaka')}
                         className="text-[#D4AF37] focus:ring-[#D4AF37]"
                       />
-                      <span>{t('সৈয়দপুরের বাইরে সারা বাংলাদেশ', 'Outside Saidpur (Nationwide)')}</span>
+                      <span>{t('ঢাকার বাইরে (সারা বাংলাদেশ)', 'Outside Dhaka (Nationwide)')}</span>
                     </div>
                     <span>{isFreeDelivery ? t('ফ্রি', 'Free') : formatPrice(chargeOutside)}</span>
                   </label>

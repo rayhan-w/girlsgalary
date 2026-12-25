@@ -29,7 +29,7 @@ async function seed() {
       bkashInstructions: 'বিকাশ পার্সোনাল নম্বরে Send Money করুন। এরপর নিচে আপনার প্রেরক নম্বর ও TrxID প্রদান করুন।',
       nagadInstructions: 'নগদ পার্সোনাল নম্বরে Send Money করুন। এরপর নিচে আপনার প্রেরক নম্বর ও TrxID প্রদান করুন।',
       isCodEnabled: true,
-      deliveryChargeInsideDhaka: 70,
+      deliveryChargeInsideDhaka: 80,
       deliveryChargeNearDhaka: 100,
       deliveryChargeOutsideDhaka: 130,
       freeDeliveryThreshold: 2000,

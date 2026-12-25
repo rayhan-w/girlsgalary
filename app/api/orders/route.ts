@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const zone = deliveryZone || (district ? getZoneForDistrict(district) : 'outside_dhaka');
 
     let deliveryCharge = settings?.deliveryChargeOutsideDhaka ?? 130;
-    if (zone === 'inside_dhaka') deliveryCharge = settings?.deliveryChargeInsideDhaka ?? 70;
+    if (zone === 'inside_dhaka') deliveryCharge = settings?.deliveryChargeInsideDhaka ?? 80;
     else if (zone === 'near_dhaka') deliveryCharge = settings?.deliveryChargeNearDhaka ?? 100;
 
     // Calculate subtotal from database prices to prevent client-side tampering

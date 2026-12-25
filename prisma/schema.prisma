@@ -228,7 +228,7 @@ model SiteSettings {
   bkashInstructions         String   @default("Send money to our Personal bKash number, then submit your sender number & TrxID below.")
   nagadInstructions         String   @default("Send money to our Personal Nagad number, then submit your sender number & TrxID below.")
   isCodEnabled              Boolean  @default(true)
-  deliveryChargeInsideDhaka Float    @default(70)
+  deliveryChargeInsideDhaka Float    @default(80)
   deliveryChargeNearDhaka   Float    @default(100)
   deliveryChargeOutsideDhaka Float   @default(130)
   freeDeliveryThreshold     Float    @default(2000)

@@ -15,13 +15,13 @@ export default function AdminManualOrderPage() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
-  const [district, setDistrict] = useState('Saidpur');
+  const [district, setDistrict] = useState('Dhaka');
   const [orderNote, setOrderNote] = useState('Created manually from Phone/Messenger');
 
   // Items selection
   const [selectedProductId, setSelectedProductId] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [deliveryCharge, setDeliveryCharge] = useState(70);
+  const [deliveryCharge, setDeliveryCharge] = useState(80);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
