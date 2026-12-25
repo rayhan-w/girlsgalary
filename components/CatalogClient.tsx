@@ -8,6 +8,7 @@ import { formatPrice } from '@/lib/utils';
 
 interface CatalogClientProps {
   initialCategorySlug?: string;
+  initialSubCategorySlug?: string;
   categoryName?: string;
   categoryNameBn?: string;
   categoryBanner?: string;
@@ -16,6 +17,7 @@ interface CatalogClientProps {
 
 export const CatalogClient: React.FC<CatalogClientProps> = ({
   initialCategorySlug,
+  initialSubCategorySlug,
   categoryName,
   categoryNameBn,
   categoryBanner,
@@ -32,7 +34,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
   // Filters state
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategorySlug || '');
-  const [selectedSubCategory, setSelectedSubCategory] = useState<string>('');
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string>(initialSubCategorySlug || '');
   const [selectedSort, setSelectedSort] = useState<string>('newest');
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [minPrice, setMinPrice] = useState<string>('');
@@ -98,6 +100,36 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     }
   };
 
+  const getShortSubSlug = (catSlug: string, subSlug: string) => {
+    if (catSlug && subSlug.startsWith(`${catSlug}-`)) {
+      return subSlug.slice(catSlug.length + 1);
+    }
+    return subSlug;
+  };
+
+  const syncUrl = (catSlug: string, subSlug: string) => {
+    if (typeof window === 'undefined') return;
+    if (initialCategorySlug) {
+      const nextPath = subSlug
+        ? `/category/${initialCategorySlug}/${getShortSubSlug(initialCategorySlug, subSlug)}`
+        : `/category/${initialCategorySlug}`;
+      window.history.replaceState(null, '', nextPath);
+    } else {
+      const params = new URLSearchParams(window.location.search);
+      if (catSlug) params.set('category', catSlug);
+      else params.delete('category');
+      if (subSlug) params.set('sub', getShortSubSlug(catSlug, subSlug));
+      else params.delete('sub');
+      const qs = params.toString();
+      window.history.replaceState(null, '', qs ? `/shop?${qs}` : '/shop');
+    }
+  };
+
+  const handleSelectSubCategory = (subSlug: string) => {
+    setSelectedSubCategory(subSlug);
+    syncUrl(selectedCategory, subSlug);
+  };
+
   const handleResetFilters = () => {
     setSelectedSubCategory('');
     setInStockOnly(false);
@@ -105,15 +137,24 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     setMaxPrice('');
     setSelectedBrand('');
     setSelectedSort('newest');
+    syncUrl(selectedCategory, '');
   };
 
   // Active subcategories for selected category
   const currentCategoryObj = categories.find((c) => c.slug === selectedCategory);
   const subCategories = currentCategoryObj?.subCategories || [];
+  const currentSubObj = subCategories.find((s: any) => s.slug === selectedSubCategory);
+
+  const baseTitle = language === 'bn'
+    ? (categoryNameBn || categoryName || 'সকল পণ্য')
+    : (categoryName || categoryNameBn || 'All Products');
+  const subTitle = currentSubObj
+    ? (language === 'bn' && currentSubObj.nameBn ? currentSubObj.nameBn : currentSubObj.name)
+    : '';
 
   const displayTitle = searchQuery
     ? (language === 'bn' ? `অনুসন্ধান ফলাফল: "${searchQuery}"` : `Search results for: "${searchQuery}"`)
-    : (language === 'bn' ? (categoryNameBn || categoryName || 'সকল পণ্য') : (categoryName || categoryNameBn || 'All Products'));
+    : (subTitle ? `${baseTitle} — ${subTitle}` : baseTitle);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -205,7 +246,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
               <label className="text-xs font-bold text-zinc-900 block mb-2">{t('ক্যাটাগরি', 'Categories')}</label>
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs">
                 <button
-                  onClick={() => { setSelectedCategory(''); setSelectedSubCategory(''); }}
+                  onClick={() => { setSelectedCategory(''); setSelectedSubCategory(''); syncUrl('', ''); }}
                   className={`w-full text-left px-2 py-1.5 rounded transition-colors ${
                     !selectedCategory ? 'bg-[#fbf6e6] text-[#b89528] font-bold' : 'text-zinc-600 hover:bg-zinc-200'
                   }`}
@@ -215,7 +256,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
                 {categories.map((c) => (
                   <button
                     key={c.id}
-                    onClick={() => { setSelectedCategory(c.slug); setSelectedSubCategory(''); }}
+                    onClick={() => { setSelectedCategory(c.slug); setSelectedSubCategory(''); syncUrl(c.slug, ''); }}
                     className={`w-full text-left px-2 py-1.5 rounded transition-colors ${
                       selectedCategory === c.slug ? 'bg-[#fbf6e6] text-[#b89528] font-bold' : 'text-zinc-600 hover:bg-zinc-200'
                     }`}
@@ -233,7 +274,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
               <label className="text-xs font-bold text-zinc-900 block mb-2">{t('সাব-ক্যাটাগরি', 'Sub-Categories')}</label>
               <div className="space-y-1 text-xs">
                 <button
-                  onClick={() => setSelectedSubCategory('')}
+                  onClick={() => handleSelectSubCategory('')}
                   className={`w-full text-left px-2 py-1 rounded ${
                     !selectedSubCategory ? 'bg-[#fbf6e6] text-[#b89528] font-bold' : 'text-zinc-600 hover:bg-zinc-200'
                   }`}
@@ -243,7 +284,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
                 {subCategories.map((sub: any) => (
                   <button
                     key={sub.id}
-                    onClick={() => setSelectedSubCategory(sub.slug)}
+                    onClick={() => handleSelectSubCategory(sub.slug)}
                     className={`w-full text-left px-2 py-1 rounded ${
                       selectedSubCategory === sub.slug ? 'bg-[#fbf6e6] text-[#b89528] font-bold' : 'text-zinc-600 hover:bg-zinc-200'
                     }`}
@@ -424,7 +465,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
                   <label className="font-bold text-zinc-900 block mb-2">{t('সাব-ক্যাটাগরি', 'Sub-Categories')}</label>
                   <div className="flex flex-wrap gap-2">
                     <button
-                      onClick={() => setSelectedSubCategory('')}
+                      onClick={() => handleSelectSubCategory('')}
                       className={`px-3 py-1.5 rounded-full border ${
                         !selectedSubCategory ? 'bg-black text-[#D4AF37] border-black font-bold' : 'border-zinc-300'
                       }`}
@@ -434,7 +475,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
                     {subCategories.map((sub: any) => (
                       <button
                         key={sub.id}
-                        onClick={() => setSelectedSubCategory(sub.slug)}
+                        onClick={() => handleSelectSubCategory(sub.slug)}
                         className={`px-3 py-1.5 rounded-full border ${
                           selectedSubCategory === sub.slug ? 'bg-black text-[#D4AF37] border-black font-bold' : 'border-zinc-300'
                         }`}
