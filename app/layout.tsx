@@ -34,6 +34,16 @@ export default function RootLayout({
     <html lang="bn" className="h-full">
       <head>
         <meta name="facebook-domain-verification" content="s3bis6anuoon3twj6vuz8ipxny10kk" />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T5VR3C5P" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+`,
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-white text-zinc-900 antialiased">
         <LanguageProvider>
