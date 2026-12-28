@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { trackViewContent } from '@/lib/fpixel';
 import {
   ShoppingBag,
@@ -248,11 +249,22 @@ export default function ProductDetailClient({
         <div className="lg:col-span-6 space-y-4">
           {/* Main Large Photo */}
           <div className="relative aspect-[3/4] w-full bg-zinc-100 rounded-2xl overflow-hidden border border-zinc-200 shadow-sm group">
-            <img
-              src={activeImage}
-              alt={displayName}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            {(activeImage.startsWith('/') || activeImage.includes('public.blob.vercel-storage.com') || activeImage.includes('images.unsplash.com')) ? (
+              <Image
+                src={activeImage}
+                alt={displayName}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            ) : (
+              <img
+                src={activeImage}
+                alt={displayName}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            )}
             {product.discountPercent > 0 && (
               <span className="absolute top-4 left-4 bg-gradient-to-r from-[#D4AF37] to-[#B89528] text-black text-xs font-black px-2.5 py-1 rounded shadow">
                 {product.discountPercent}% {t('ছাড়', 'OFF')}
@@ -276,11 +288,15 @@ export default function ProductDetailClient({
                 <button
                   key={idx}
                   onClick={() => setActiveImage(img)}
-                  className={`w-16 h-20 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${
+                  className={`relative w-16 h-20 rounded-lg overflow-hidden border-2 flex-shrink-0 transition-all ${
                     activeImage === img ? 'border-[#D4AF37] scale-105 shadow' : 'border-zinc-200 hover:border-zinc-400'
                   }`}
                 >
-                  <img src={img} alt={`Thumb ${idx}`} className="w-full h-full object-cover" />
+                  {(img.startsWith('/') || img.includes('public.blob.vercel-storage.com') || img.includes('images.unsplash.com')) ? (
+                    <Image src={img} alt={`Thumb ${idx}`} fill sizes="64px" className="object-cover" />
+                  ) : (
+                    <img src={img} alt={`Thumb ${idx}`} className="w-full h-full object-cover" loading="lazy" />
+                  )}
                 </button>
               ))}
             </div>

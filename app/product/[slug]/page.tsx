@@ -5,6 +5,19 @@ import { StorefrontLayout } from '@/components/StorefrontLayout';
 import ProductDetailClient from './ProductDetailClient';
 
 export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    const products = await prisma.product.findMany({
+      where: { isPublished: true },
+      select: { slug: true }
+    });
+    return products.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export default async function ProductPage({
   params
@@ -13,21 +26,24 @@ export default async function ProductPage({
 }) {
   const { slug } = await params;
 
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-      subCategory: true,
-      brand: true,
-      variants: {
-        orderBy: { createdAt: 'asc' }
-      },
-      reviews: {
-        where: { status: 'APPROVED' },
-        orderBy: { createdAt: 'desc' }
+  const [product, settings] = await Promise.all([
+    prisma.product.findUnique({
+      where: { slug },
+      include: {
+        category: true,
+        subCategory: true,
+        brand: true,
+        variants: {
+          orderBy: { createdAt: 'asc' }
+        },
+        reviews: {
+          where: { status: 'APPROVED' },
+          orderBy: { createdAt: 'desc' }
+        }
       }
-    }
-  });
+    }),
+    prisma.siteSettings.findUnique({ where: { id: 'default' } })
+  ]);
 
   if (!product) {
     notFound();
@@ -46,8 +62,6 @@ export default async function ProductPage({
       reviews: { where: { status: 'APPROVED' }, select: { rating: true } }
     }
   });
-
-  const settings = await prisma.siteSettings.findUnique({ where: { id: 'default' } });
 
   return (
     <StorefrontLayout>
