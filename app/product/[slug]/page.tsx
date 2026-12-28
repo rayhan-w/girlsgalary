@@ -11,6 +11,8 @@ export async function generateStaticParams() {
   try {
     const products = await prisma.product.findMany({
       where: { isPublished: true },
+      orderBy: [{ isBestSelling: 'desc' }, { createdAt: 'desc' }],
+      take: 60,
       select: { slug: true }
     });
     return products.map((p) => ({ slug: p.slug }));

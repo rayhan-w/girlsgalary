@@ -61,10 +61,10 @@ export async function GET(req: Request) {
     if (search) {
       const q = search.trim();
       where.OR = [
-        { name: { contains: q } },
-        { nameBn: { contains: q } },
-        { sku: { contains: q } },
-        { description: { contains: q } }
+        { name: { contains: q, mode: 'insensitive' } },
+        { nameBn: { contains: q, mode: 'insensitive' } },
+        { sku: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } }
       ];
     }
 
