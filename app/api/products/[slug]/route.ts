@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(
@@ -205,6 +206,7 @@ export async function PUT(
       });
     });
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ success: true, product: updatedProduct });
   } catch (error: any) {
     console.error('Error updating product:', error);
@@ -241,6 +243,7 @@ export async function DELETE(
         where: { id: existing.id },
         data: { isPublished: false }
       });
+      revalidatePath('/', 'layout');
       return NextResponse.json({
         success: true,
         archived: true,
@@ -255,6 +258,7 @@ export async function DELETE(
       prisma.product.delete({ where: { id: existing.id } })
     ]);
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error('Error deleting product:', error);

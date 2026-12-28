@@ -101,6 +101,8 @@ export const HeroSlider: React.FC = () => {
                   alt={bannerTitle}
                   className="hidden sm:block w-full h-full object-cover object-center"
                   loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
                 />
 
                 {/* Mobile Image: 100% Full Uncropped Mobile Banner */}
@@ -109,6 +111,8 @@ export const HeroSlider: React.FC = () => {
                   alt={bannerTitle}
                   className="block sm:hidden w-full h-full object-cover object-center"
                   loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
                 />
               </Link>
             </div>

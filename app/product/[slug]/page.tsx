@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { StorefrontLayout } from '@/components/StorefrontLayout';
 import ProductDetailClient from './ProductDetailClient';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function ProductPage({
   params

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Heart, ShoppingBag, Zap, Star } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -89,12 +90,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Product Image & Badges (AMIRÁ Clean Portrait Frame) */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-50">
         <Link href={`/product/${slug}`} className="block w-full h-full">
-          <img
-            src={coverImage}
-            alt={name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-            loading="lazy"
-          />
+          {(coverImage.startsWith('/') || coverImage.includes('public.blob.vercel-storage.com') || coverImage.includes('images.unsplash.com')) ? (
+            <Image
+              src={coverImage}
+              alt={name}
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            />
+          ) : (
+            <img
+              src={coverImage}
+              alt={name}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              loading="lazy"
+            />
+          )}
         </Link>
 
         {/* Minimalist Discount Badge */}

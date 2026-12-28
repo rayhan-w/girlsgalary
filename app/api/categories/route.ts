@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 
 export async function GET() {
@@ -16,7 +17,11 @@ export async function GET() {
       orderBy: { order: 'asc' }
     });
 
-    return NextResponse.json(categories);
+    return NextResponse.json(categories, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+      },
+    });
   } catch (error) {
     console.error('Error fetching categories:', error);
     return NextResponse.json({ error: 'Failed to fetch categories' }, { status: 500 });
@@ -49,6 +54,7 @@ export async function POST(req: Request) {
       }
     });
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ success: true, category });
   } catch (error) {
     console.error('Error creating category:', error);

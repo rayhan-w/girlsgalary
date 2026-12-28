@@ -5,7 +5,7 @@ import { HeroSlider } from '@/components/HeroSlider';
 import { HomeSectionsClient } from '@/components/HomeSectionsClient';
 import { TrustStrip } from '@/components/TrustStrip';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [categories, newArrivals, bestSellers, offerProducts, settings] = await Promise.all([

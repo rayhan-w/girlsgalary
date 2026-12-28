@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 
 export async function GET() {
@@ -17,7 +18,11 @@ export async function GET() {
       metaCapiToken: undefined
     };
 
-    return NextResponse.json(publicSettings);
+    return NextResponse.json(publicSettings, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+      },
+    });
   } catch (error) {
     console.error('Error fetching settings:', error);
     return NextResponse.json({ error: 'Failed to fetch settings' }, { status: 500 });
@@ -34,6 +39,7 @@ export async function POST(req: Request) {
       create: { ...body, id: 'default' }
     });
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ success: true, settings: updated });
   } catch (error) {
     console.error('Error updating settings:', error);

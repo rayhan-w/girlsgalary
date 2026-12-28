@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(req: Request) {
@@ -85,7 +86,7 @@ export async function GET(req: Request) {
           category: { select: { name: true, nameBn: true, slug: true } },
           subCategory: { select: { name: true, slug: true } },
           brand: { select: { name: true, slug: true } },
-          variants: true,
+          _count: { select: { variants: true } },
           reviews: {
             where: { status: 'APPROVED' },
             select: { rating: true }
@@ -119,22 +120,27 @@ export async function GET(req: Request) {
         subCategory: p.subCategory,
         brand: p.brand,
         totalStock: p.totalStock,
-        variantsCount: p.variants.length,
+        variantsCount: p._count.variants,
         hasStock: p.totalStock > 0,
         averageRating: avgRating,
         reviewCount: totalRatings
       };
     });
 
-    return NextResponse.json({
-      products: formatted,
-      pagination: {
-        page,
-        limit,
-        totalCount,
-        totalPages: Math.ceil(totalCount / limit)
-      }
-    });
+    return NextResponse.json(
+      {
+        products: formatted,
+        pagination: {
+          page,
+          limit,
+          totalCount,
+          totalPages: Math.ceil(totalCount / limit)
+        }
+      },
+      includeUnpublished
+        ? { headers: { 'Cache-Control': 'no-store' } }
+        : { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+    );
   } catch (error) {
     console.error('Error fetching products:', error);
     return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
@@ -215,6 +221,7 @@ export async function POST(req: Request) {
       }
     });
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ success: true, product });
   } catch (error) {
     console.error('Error creating product:', error);

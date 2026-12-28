@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Filter, SlidersHorizontal, ChevronDown, X, Sparkles, Check } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { useLanguage } from '@/context/LanguageContext';
@@ -13,6 +13,10 @@ interface CatalogClientProps {
   categoryNameBn?: string;
   categoryBanner?: string;
   initialSearch?: string;
+  initialProducts?: any[];
+  initialTotalCount?: number;
+  initialTotalPages?: number;
+  initialCategories?: any[];
 }
 
 export const CatalogClient: React.FC<CatalogClientProps> = ({
@@ -21,16 +25,21 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   categoryName,
   categoryNameBn,
   categoryBanner,
-  initialSearch
+  initialSearch,
+  initialProducts,
+  initialTotalCount,
+  initialTotalPages,
+  initialCategories
 }) => {
   const { language, t } = useLanguage();
-  const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>(initialProducts || []);
+  const [categories, setCategories] = useState<any[]>(initialCategories || []);
   const [brands, setBrands] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProducts);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(initialTotalPages || 1);
+  const [totalCount, setTotalCount] = useState(initialTotalCount || 0);
+  const skipInitialFetchRef = useRef(Boolean(initialProducts));
 
   // Filters state
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategorySlug || '');
@@ -45,13 +54,14 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   // Mobile Bottom Sheet Filter state
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
-  // Load categories and brands
+  // Load categories if not provided by SSR
   useEffect(() => {
+    if (initialCategories?.length) return;
     fetch('/api/categories')
       .then((res) => res.json())
       .then((data) => Array.isArray(data) && setCategories(data))
       .catch((err) => console.error(err));
-  }, []);
+  }, [initialCategories]);
 
   // Fetch products with active filters
   const fetchProducts = async (currentPage = 1, append = false) => {
@@ -88,6 +98,10 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   };
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     setPage(1);
     fetchProducts(1, false);
   }, [selectedCategory, selectedSubCategory, selectedSort, inStockOnly, minPrice, maxPrice, selectedBrand, searchQuery]);
