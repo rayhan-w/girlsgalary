@@ -10,20 +10,36 @@ interface CategoryBarProps {
   onCloseMobileMenu: () => void;
 }
 
+let cachedCategories: any[] | null = null;
+let categoriesPromise: Promise<any[] | null> | null = null;
+
 export const CategoryBar: React.FC<CategoryBarProps> = ({
   isMobileMenuOpen,
   onCloseMobileMenu
 }) => {
   const { language, t } = useLanguage();
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>(cachedCategories || []);
 
   useEffect(() => {
-    fetch('/api/categories')
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) setCategories(data);
-      })
-      .catch((err) => console.error('Error fetching categories in bar', err));
+    if (cachedCategories) return;
+    if (!categoriesPromise) {
+      categoriesPromise = fetch('/api/categories')
+        .then((res) => res.json())
+        .then((data) => {
+          if (Array.isArray(data)) {
+            cachedCategories = data;
+            return data;
+          }
+          return null;
+        })
+        .catch((err) => {
+          console.error('Error fetching categories in bar', err);
+          return null;
+        });
+    }
+    categoriesPromise.then((data) => {
+      if (data) setCategories(data);
+    });
   }, []);
 
   return (

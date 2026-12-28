@@ -8,14 +8,10 @@ export const revalidate = 60;
 
 export default async function CategoryPage({
   params,
-  searchParams
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ sub?: string; subcategory?: string }>;
 }) {
   const { slug } = await params;
-  const { sub, subcategory } = await searchParams;
-  const subParam = sub || subcategory;
 
   const [category, allCategories] = await Promise.all([
     prisma.category.findUnique({
@@ -33,16 +29,9 @@ export default async function CategoryPage({
     notFound();
   }
 
-  const matchedSub = subParam
-    ? category.subCategories.find(
-        (s) => s.slug === subParam || s.slug === `${category.slug}-${subParam}`
-      )
-    : undefined;
-
-  const where: any = {
+  const where = {
     isPublished: true,
     categoryId: category.id,
-    ...(matchedSub ? { subCategoryId: matchedSub.id } : {})
   };
 
   const [rawProducts, totalCount] = await Promise.all([
@@ -86,7 +75,6 @@ export default async function CategoryPage({
     <StorefrontLayout>
       <CatalogClient
         initialCategorySlug={category.slug}
-        initialSubCategorySlug={matchedSub?.slug}
         categoryName={category.name}
         categoryNameBn={category.nameBn || undefined}
         categoryBanner={category.banner || undefined}

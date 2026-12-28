@@ -54,6 +54,19 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   // Mobile Bottom Sheet Filter state
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
+  // Support ?sub=... query param on client without opting server page out of ISR cache
+  useEffect(() => {
+    if (typeof window === 'undefined' || initialSubCategorySlug) return;
+    const params = new URLSearchParams(window.location.search);
+    const subParam = params.get('sub') || params.get('subcategory');
+    if (subParam && initialCategorySlug) {
+      const resolved = subParam.startsWith(`${initialCategorySlug}-`)
+        ? subParam
+        : `${initialCategorySlug}-${subParam}`;
+      setSelectedSubCategory(resolved);
+    }
+  }, [initialCategorySlug, initialSubCategorySlug]);
+
   // Load categories if not provided by SSR
   useEffect(() => {
     if (initialCategories?.length) return;

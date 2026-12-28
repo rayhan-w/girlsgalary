@@ -13,17 +13,33 @@ interface StorefrontLayoutProps {
   children: React.ReactNode;
 }
 
+let cachedSettings: any = null;
+let settingsPromise: Promise<any> | null = null;
+
 export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [settings, setSettings] = useState<any>(null);
+  const [settings, setSettings] = useState<any>(cachedSettings);
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!data.error) setSettings(data);
-      })
-      .catch((err) => console.error('Error fetching settings in layout', err));
+    if (cachedSettings) return;
+    if (!settingsPromise) {
+      settingsPromise = fetch('/api/settings')
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data.error) {
+            cachedSettings = data;
+            return data;
+          }
+          return null;
+        })
+        .catch((err) => {
+          console.error('Error fetching settings in layout', err);
+          return null;
+        });
+    }
+    settingsPromise.then((data) => {
+      if (data) setSettings(data);
+    });
   }, []);
 
   return (
